@@ -46,6 +46,15 @@ Cada exemplo aceita um CNPJ como argumento (ou usa um de teste por padrão) e im
 
 Nos planos pagos, a consulta pedida com `?incluir=sancoes` traz o campo `Sancoes` (também há `divida` e `parcelamentos`, combináveis: `?incluir=sancoes,divida,parcelamentos`; sem o parâmetro, a resposta traz só o cadastro). O campo diz se a empresa consta no CEIS, no CNEP, no CEPIM, nos acordos de leniência da CGU ou nos embargos do IBAMA, casando pela raiz do CNPJ (matriz e filiais). Os exemplos de consulta simples imprimem um resumo; no plano gratuito vem `"Sancoes": null` com `"SancoesDisponivelEm": "planos_pagos"`. Veja o [guia](https://cnpjapi.com.br/guias/verificar-sancoes-cnpj).
 
+## Conferir o CRT da NF-e (rejeição 180)
+
+Toda consulta traz o campo `CrtCompativeis`: os CRTs da NF-e compatíveis com o regime da empresa na base da Receita, que é o que a rejeição 180 da NT 2026.007 confere. `[4]` é MEI, `[1, 2]` é Simples Nacional (o CRT 2 depende do sublimite de receita, que não é público, então a escolha entre 1 e 2 é do contador) e `[3]` é Regime Normal. Confira se o CRT do emissor está na lista, sem depender da posição. Raramente vem `null`, quando o regime não foi informado: nesse caso, confirme com o contador antes de emitir. Os exemplos aceitam o CNPJ e, opcionalmente, o CRT configurado no emissor. Veja o [guia da rejeição 180](https://cnpjapi.com.br/guias/rejeicao-180-crt-emitente).
+
+| Linguagem | Arquivo | Rodar |
+|---|---|---|
+| Python | [`python/conferir_crt.py`](python/conferir_crt.py) | `python python/conferir_crt.py 00776574000156 3` |
+| Node.js | [`node/conferir-crt.mjs`](node/conferir-crt.mjs) | `node node/conferir-crt.mjs 00776574000156 3` |
+
 ## Consultar em lote (plano pago)
 
 Tem um plano pago? `POST /consulta/lote` consulta até **20 CNPJs numa só chamada** (conta como 1 requisição pro rate limit). Cada exemplo abaixo aceita uma lista de CNPJs separada por vírgula (ou usa 3 de teste por padrão, ilustrando os status `encontrado`/`nao_encontrado`/`invalido`). Cada item vem como `{ "Cnpj", "Status", "Dados" }`, com os nomes em PascalCase. Veja a [referência completa](https://cnpjapi.com.br/docs/consulta-lote).
